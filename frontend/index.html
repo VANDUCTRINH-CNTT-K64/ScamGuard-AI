@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ScamGuard AI</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; }
+    body { margin: 0; background: #10141f; color: #f5f7fb; }
+    main { max-width: 760px; margin: 48px auto; padding: 0 20px; }
+    .card { background: #1b2435; border: 1px solid #33415e; border-radius: 18px; padding: 28px; box-shadow: 0 18px 50px #0004; }
+    h1 { margin: 0 0 6px; font-size: 34px; } p { color: #aebbd1; }
+    textarea { width: 100%; min-height: 160px; box-sizing: border-box; border: 1px solid #4a5b7d; border-radius: 12px; background: #111827; color: white; padding: 14px; font: inherit; resize: vertical; }
+    button { margin-top: 14px; border: 0; border-radius: 10px; background: #2f80ed; color: white; padding: 12px 18px; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    #result { margin-top: 22px; display: none; } .badge { display: inline-block; padding: 8px 12px; border-radius: 999px; background: #273653; }
+    li { margin: 8px 0; color: #d8e1f1; } .error { color: #ff9a9a; }
+  </style>
+</head>
+<body>
+  <main><div class="card">
+    <h1>🛡️ ScamGuard AI</h1>
+    <p>Phát hiện tin nhắn tiếng Việt có dấu hiệu lừa đảo.</p>
+    <textarea id="message" placeholder="Dán nội dung tin nhắn cần kiểm tra..."></textarea>
+    <button id="check">Kiểm tra tin nhắn</button>
+    <section id="result"></section>
+  </div></main>
+  <script>
+    const button = document.querySelector('#check');
+    const box = document.querySelector('#message');
+    const result = document.querySelector('#result');
+    button.addEventListener('click', async () => {
+      const text = box.value.trim();
+      if (!text) { result.style.display = 'block'; result.innerHTML = '<p class="error">Hãy nhập nội dung tin nhắn.</p>'; return; }
+      button.disabled = true; result.style.display = 'block'; result.innerHTML = '<p>Đang phân tích...</p>';
+      try {
+        const response = await fetch('http://127.0.0.1:8000/predict', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({text}) });
+        if (!response.ok) throw new Error('API chưa chạy hoặc trả về lỗi.');
+        const data = await response.json();
+        const signals = (data.signals || []).map(x => `<li>${x}</li>`).join('') || '<li>Chưa thấy dấu hiệu theo quy tắc cơ bản.</li>';
+        const urls = (data.urls || []).join(', ') || 'Không có';
+        result.innerHTML = `<span class="badge">${data.label_name}</span><p>Độ tin cậy: ${(data.confidence * 100).toFixed(1)}%</p><h3>Dấu hiệu</h3><ul>${signals}</ul><p>URL: ${urls}</p>`;
+      } catch (error) { result.innerHTML = `<p class="error">${error.message}</p>`; }
+      finally { button.disabled = false; }
+    });
+  </script>
+</body>
+</html>

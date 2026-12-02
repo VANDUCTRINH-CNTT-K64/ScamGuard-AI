@@ -1,0 +1,4 @@
+message_id,text,annotator_1,annotator_2,final_label,disagreement_note
+001,"Tài khoản của bạn bị khóa, gửi OTP để mở lại",scam,scam,scam,
+002,"Siêu thị giảm giá cuối tuần",advertising,advertising,advertising,
+003,"Chiều nay họp nhóm lúc 8 giờ",normal,normal,normal,

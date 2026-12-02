@@ -1,0 +1,9 @@
+{
+  "uncalibrated_log_loss": 0.1770552147324428,
+  "platt_log_loss": 0.13780698537184827,
+  "classes": [
+    "advertising",
+    "normal",
+    "scam"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "description": "Chi phí minh họa cho quyết định cảnh báo; cần hiệu chỉnh với nhóm",
+  "false_negative_scam": 10.0,
+  "false_positive_scam": 1.0,
+  "review_cost": 0.2
+}
